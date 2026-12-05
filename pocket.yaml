@@ -1,0 +1,32 @@
+apiVersion: pockets.dev/v1alpha2
+kind: Pocket
+metadata:
+  id: open-webui
+  name: "Open WebUI"
+  version: "0.1.0"
+  description: Self-hosted AI chat interface for local and cloud OpenAI-compatible models.
+compatibility:
+  architectures: [arm64, amd64]
+  runtimePreference: docker
+compose:
+  file: docker-compose.yaml
+  entrypoint:
+    service: open-webui
+    port: 8080
+    healthcheck: /health
+  volumeBindings:
+    open-webui:
+      type: managed
+      backupPolicy: auto
+      description: Open WebUI database, user accounts, chat history, settings, and RAG knowledge data.
+runtimeVariables:
+  - name: WEBUI_SECRET_KEY
+    kind: secret
+    required: true
+    purpose: Secret key used by Open WebUI to sign session tokens.
+  - name: OPENAI_API_KEY
+    kind: secret
+    purpose: Optional API key for OpenAI or an OpenAI-compatible server (such as llama-swap).
+  - name: OPENAI_API_BASE_URL
+    kind: plain
+    purpose: Optional base URL for an OpenAI-compatible API endpoint (for example, your llama-swap /v1 URL).
